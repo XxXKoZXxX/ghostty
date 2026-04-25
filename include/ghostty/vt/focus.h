@@ -20,26 +20,7 @@
  *
  * ## Example
  *
- * @code{.c}
- * #include <stdio.h>
- * #include <ghostty/vt.h>
- *
- * int main() {
- *   char buf[8];
- *   size_t written = 0;
- *
- *   GhosttyResult result = ghostty_focus_encode(
- *       GHOSTTY_FOCUS_GAINED, buf, sizeof(buf), &written);
- *
- *   if (result == GHOSTTY_SUCCESS) {
- *     printf("Encoded %zu bytes: ", written);
- *     fwrite(buf, 1, written, stdout);
- *     printf("\n");
- *   }
- *
- *   return 0;
- * }
- * @endcode
+ * @snippet c-vt-encode-focus/src/main.c focus-encode
  *
  * @{
  */
@@ -54,11 +35,12 @@ extern "C" {
 /**
  * Focus event types for focus reporting mode (mode 1004).
  */
-typedef enum {
+typedef enum GHOSTTY_ENUM_TYPED {
     /** Terminal window gained focus */
     GHOSTTY_FOCUS_GAINED = 0,
     /** Terminal window lost focus */
     GHOSTTY_FOCUS_LOST = 1,
+    GHOSTTY_FOCUS_MAX_VALUE = GHOSTTY_ENUM_MAX_VALUE,
 } GhosttyFocusEvent;
 
 /**
@@ -79,7 +61,7 @@ typedef enum {
  * @return GHOSTTY_SUCCESS on success, GHOSTTY_OUT_OF_SPACE if the buffer
  *         is too small
  */
-GhosttyResult ghostty_focus_encode(
+GHOSTTY_API GhosttyResult ghostty_focus_encode(
     GhosttyFocusEvent event,
     char* buf,
     size_t buf_len,

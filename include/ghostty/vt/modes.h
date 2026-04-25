@@ -20,57 +20,14 @@
  *
  * ## Example
  *
- * @code{.c}
- * #include <stdio.h>
- * #include <ghostty/vt.h>
- *
- * int main() {
- *   // Create a mode for DEC mode 25 (cursor visible)
- *   GhosttyMode tag = ghostty_mode_new(25, false);
- *   printf("value=%u ansi=%d packed=0x%04x\n",
- *       ghostty_mode_value(tag),
- *       ghostty_mode_ansi(tag),
- *       tag);
- *
- *   // Create a mode for ANSI mode 4 (insert mode)
- *   GhosttyMode ansi_tag = ghostty_mode_new(4, true);
- *   printf("value=%u ansi=%d packed=0x%04x\n",
- *       ghostty_mode_value(ansi_tag),
- *       ghostty_mode_ansi(ansi_tag),
- *       ansi_tag);
- *
- *   return 0;
- * }
- * @endcode
+ * @snippet c-vt-modes/src/main.c modes-pack-unpack
  *
  * ## DECRPM Report Encoding
  *
  * Use ghostty_mode_report_encode() to encode a DECRPM response into a
  * caller-provided buffer:
  *
- * @code{.c}
- * #include <stdio.h>
- * #include <ghostty/vt.h>
- *
- * int main() {
- *   char buf[32];
- *   size_t written = 0;
- *
- *   // Encode a report that DEC mode 25 (cursor visible) is set
- *   GhosttyResult result = ghostty_mode_report_encode(
- *       GHOSTTY_MODE_CURSOR_VISIBLE,
- *       GHOSTTY_MODE_REPORT_SET,
- *       buf, sizeof(buf), &written);
- *
- *   if (result == GHOSTTY_SUCCESS) {
- *     printf("Encoded %zu bytes: ", written);
- *     fwrite(buf, 1, written, stdout);
- *     printf("\n");  // prints: ESC[?25;1$y
- *   }
- *
- *   return 0;
- * }
- * @endcode
+ * @snippet c-vt-modes/src/main.c modes-decrpm
  *
  * @{
  */
@@ -113,6 +70,7 @@ extern "C" {
 #define GHOSTTY_MODE_REVERSE_WRAP     (ghostty_mode_new(45, false))  /**< Reverse wrap */
 #define GHOSTTY_MODE_ALT_SCREEN_LEGACY (ghostty_mode_new(47, false)) /**< Alternate screen (legacy) */
 #define GHOSTTY_MODE_KEYPAD_KEYS      (ghostty_mode_new(66, false))  /**< Application keypad */
+#define GHOSTTY_MODE_BACKARROW_KEY_MODE (ghostty_mode_new(67, false))  /**< Backarrow key mode (DECBKM) */
 #define GHOSTTY_MODE_LEFT_RIGHT_MARGIN (ghostty_mode_new(69, false)) /**< Left/right margin mode */
 #define GHOSTTY_MODE_NORMAL_MOUSE     (ghostty_mode_new(1000, false)) /**< Normal mouse tracking */
 #define GHOSTTY_MODE_BUTTON_MOUSE     (ghostty_mode_new(1002, false)) /**< Button-event mouse tracking */
@@ -189,7 +147,7 @@ static inline bool ghostty_mode_ansi(GhosttyMode mode) {
  * These correspond to the Ps2 parameter in a DECRPM response
  * sequence (CSI ? Ps1 ; Ps2 $ y).
  */
-typedef enum {
+typedef enum GHOSTTY_ENUM_TYPED {
     /** Mode is not recognized */
     GHOSTTY_MODE_REPORT_NOT_RECOGNIZED = 0,
     /** Mode is set (enabled) */
@@ -200,6 +158,7 @@ typedef enum {
     GHOSTTY_MODE_REPORT_PERMANENTLY_SET = 3,
     /** Mode is permanently reset */
     GHOSTTY_MODE_REPORT_PERMANENTLY_RESET = 4,
+    GHOSTTY_MODE_REPORT_MAX_VALUE = GHOSTTY_ENUM_MAX_VALUE,
 } GhosttyModeReportState;
 
 /**
@@ -223,7 +182,7 @@ typedef enum {
  * @return GHOSTTY_SUCCESS on success, GHOSTTY_OUT_OF_SPACE if the buffer
  *         is too small
  */
-GhosttyResult ghostty_mode_report_encode(
+GHOSTTY_API GhosttyResult ghostty_mode_report_encode(
     GhosttyMode mode,
     GhosttyModeReportState state,
     char* buf,
