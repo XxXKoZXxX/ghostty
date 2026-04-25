@@ -67,6 +67,22 @@ typedef enum GHOSTTY_ENUM_TYPED {
 } GhosttyOscCommandType;
 
 /**
+ * Semantic prompt action types.
+ *
+ * @ingroup osc
+ */
+typedef enum {
+  GHOSTTY_SEMANTIC_PROMPT_FRESH_LINE = 0,
+  GHOSTTY_SEMANTIC_PROMPT_FRESH_LINE_NEW_PROMPT = 1,
+  GHOSTTY_SEMANTIC_PROMPT_NEW_COMMAND = 2,
+  GHOSTTY_SEMANTIC_PROMPT_PROMPT_START = 3,
+  GHOSTTY_SEMANTIC_PROMPT_END_PROMPT_START_INPUT = 4,
+  GHOSTTY_SEMANTIC_PROMPT_END_PROMPT_START_INPUT_TERMINATE_EOL = 5,
+  GHOSTTY_SEMANTIC_PROMPT_END_INPUT_START_OUTPUT = 6,
+  GHOSTTY_SEMANTIC_PROMPT_END_COMMAND = 7,
+} GhosttySemanticPromptAction;
+
+/**
  * OSC command data types.
  * 
  * These values specify what type of data to extract from an OSC command
@@ -89,7 +105,6 @@ typedef enum GHOSTTY_ENUM_TYPED {
    * the same parser instance. Memory is owned by the parser.
    */
   GHOSTTY_OSC_DATA_CHANGE_WINDOW_TITLE_STR = 1,
-  GHOSTTY_OSC_DATA_MAX_VALUE = GHOSTTY_ENUM_MAX_VALUE,
 } GhosttyOscCommandData;
 
 /**
